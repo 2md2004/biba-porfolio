@@ -36,6 +36,11 @@ export const socialLinks: { label: string; href: string; icon: string }[] = [
     icon: "mdi:linkedin",
   },
   {
+    label: "Instagram",
+    href: "https://www.instagram.com/ya_abyy",
+    icon: "mdi:instagram",
+  },
+  {
     label: "TikTok",
     href: "https://www.tiktok.com/@princessetoucouleur28",
     icon: "simple-icons:tiktok",
