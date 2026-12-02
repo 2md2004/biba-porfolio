@@ -56,7 +56,7 @@ export const hero = {
   eyebrow: "Référent digital — Dakar, Sénégal",
   title: "Bonjour, je réponds au nom de Yaye Abibatou Bâ.",
   description:
-    "Référente digitale à Dakar, je transforme les idées en contenus visuels et en stratégies de communication qui donnent de la visibilité aux projets.",
+    "Référente digitale , je transforme les idées en contenus visuels et en stratégies de communication qui donnent de la visibilité aux projets.",
   primaryCta: { label: "Découvrir mes projets", href: "#projets" },
   secondaryCta: { label: "Télécharger mon CV", href: "/cv/yaye-abibatou-ba-cv.pdf" },
   badges: ["Design graphique", "Communication digitale", "Audiovisuel"],

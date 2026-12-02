@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
-import ScrollToTop from "@/components/ScrollToTop";
 import { ThemeProvider } from "next-themes";
-import Aoscompo from "@/utils/aos";
 import NextTopLoader from "nextjs-toploader";
 import { site } from "@/content/site";
 
@@ -63,19 +59,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning data-scroll-behavior="smooth">
       <body className={inter.className}>
         <NextTopLoader color="#2F73F2" showSpinner={false} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <Aoscompo>
-            <a href="#contenu" className="skip-link">
-              Aller au contenu
-            </a>
-            <Header />
-            <main id="contenu">{children}</main>
-            <Footer />
-          </Aoscompo>
-          <ScrollToTop />
+          {children}
         </ThemeProvider>
       </body>
     </html>
