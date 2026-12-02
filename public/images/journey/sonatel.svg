@@ -1,0 +1,18 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sonBg" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102D47"/>
+      <stop offset="1" stop-color="#2F73F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#sonBg)"/>
+  <circle cx="1060" cy="640" r="270" fill="#46C4FF" fill-opacity="0.12"/>
+  <circle cx="120" cy="80" r="150" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="84" y="128" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="10" fill="#FFFFFF" fill-opacity="0.5">&lt;/&gt;</text>
+  <text x="86" y="330" font-family="Inter, Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">SONATEL ACADEMY</text>
+  <text x="90" y="410" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="600" fill="#C0D5FB">Référent Digital</text>
+  <rect x="90" y="462" width="92" height="5" rx="2.5" fill="#46C4FF"/>
+  <text x="90" y="524" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.8">Formation en cours · Depuis février 2026</text>
+  <text x="90" y="564" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.55">Mermoz, Dakar</text>
+  <text x="90" y="654" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#FFFFFF" fill-opacity="0.45">PARCOURS · BIBA</text>
+</svg>

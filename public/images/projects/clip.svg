@@ -1,0 +1,31 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="clipBg" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#000F30"/>
+      <stop offset="1" stop-color="#102D47"/>
+    </linearGradient>
+    <linearGradient id="clipPlay" x1="760" y1="250" x2="980" y2="540" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F73F2"/>
+      <stop offset="1" stop-color="#46C4FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#clipBg)"/>
+  <g opacity="0.16">
+    <rect x="60" y="52" width="80" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="160" y="52" width="80" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="260" y="52" width="80" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="860" y="690" width="80" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="960" y="690" width="80" height="58" rx="8" fill="#FFFFFF"/>
+    <rect x="1060" y="690" width="80" height="58" rx="8" fill="#FFFFFF"/>
+  </g>
+  <text x="90" y="112" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="5" fill="#C0D5FB">PROJET 04 · AUDIOVISUEL</text>
+  <circle cx="880" cy="400" r="150" fill="url(#clipPlay)" fill-opacity="0.22"/>
+  <circle cx="880" cy="400" r="108" fill="url(#clipPlay)"/>
+  <path d="M855 350L930 400L855 450V350Z" fill="#FFFFFF"/>
+  <text x="86" y="360" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2" fill="#FFFFFF">RÉALISATION</text>
+  <text x="88" y="446" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2" fill="#46C4FF">AUDIOVISUELLE</text>
+  <rect x="90" y="506" width="92" height="5" rx="2.5" fill="#2F73F2"/>
+  <text x="90" y="570" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.8">Captation · Production · Contenus de communication</text>
+  <text x="90" y="610" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.55">Diffusion digitale · Valorisation du clip</text>
+  <text x="90" y="722" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#FFFFFF" fill-opacity="0.5">YAYE ABIBATOU BÂ · BIBA</text>
+</svg>

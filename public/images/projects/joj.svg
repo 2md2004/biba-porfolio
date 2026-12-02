@@ -1,0 +1,28 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="jojBg" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B2A66"/>
+      <stop offset="1" stop-color="#2F73F2"/>
+    </linearGradient>
+    <linearGradient id="jojRing" x1="180" y1="150" x2="980" y2="650" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#46C4FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#jojBg)"/>
+  <circle cx="1010" cy="130" r="230" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="1010" cy="130" r="150" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+  <circle cx="130" cy="720" r="200" fill="#46C4FF" fill-opacity="0.10"/>
+  <g opacity="0.85">
+    <circle cx="760" cy="470" r="86" stroke="url(#jojRing)" stroke-width="12"/>
+    <circle cx="900" cy="470" r="86" stroke="url(#jojRing)" stroke-width="12"/>
+    <circle cx="830" cy="560" r="86" stroke="url(#jojRing)" stroke-width="12"/>
+  </g>
+  <text x="90" y="112" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="5" fill="#C0D5FB">PROJET 01 · DESIGN GRAPHIQUE</text>
+  <text x="86" y="330" font-family="Inter, Arial, sans-serif" font-size="190" font-weight="800" letter-spacing="-6" fill="#FFFFFF">JOJ</text>
+  <text x="92" y="412" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="16" fill="#C0D5FB">DAKAR 2026</text>
+  <rect x="90" y="482" width="92" height="5" rx="2.5" fill="#46C4FF"/>
+  <text x="90" y="548" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="500" fill="#FFFFFF" fill-opacity="0.82">Solution digitale · Identité visuelle</text>
+  <text x="90" y="592" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="500" fill="#FFFFFF" fill-opacity="0.55">Supports de communication</text>
+  <text x="90" y="722" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#FFFFFF" fill-opacity="0.5">YAYE ABIBATOU BÂ · BIBA</text>
+</svg>

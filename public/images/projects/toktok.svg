@@ -1,0 +1,32 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tokBg" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F73F2"/>
+      <stop offset="1" stop-color="#46C4FF"/>
+    </linearGradient>
+    <linearGradient id="tokPhone" x1="790" y1="180" x2="1010" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7F0FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#tokBg)"/>
+  <circle cx="1080" cy="700" r="280" fill="#FFFFFF" fill-opacity="0.12"/>
+  <circle cx="80" cy="80" r="180" fill="#FFFFFF" fill-opacity="0.10"/>
+  <text x="90" y="112" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="5" fill="#FFFFFF" fill-opacity="0.8">PROJET 02 · BRANDING</text>
+  <text x="84" y="380" font-family="Inter, Arial, sans-serif" font-size="150" font-weight="800" letter-spacing="-8" fill="#FFFFFF">toktok</text>
+  <text x="92" y="448" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="600" fill="#FFFFFF" fill-opacity="0.85">Restauration digitale</text>
+  <rect x="90" y="506" width="92" height="5" rx="2.5" fill="#FFFFFF"/>
+  <text x="90" y="570" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.8">Logo · Moodboard · Charte graphique</text>
+  <text x="90" y="610" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity="0.6">Iconographie · Supports sociaux</text>
+  <g transform="rotate(8 900 400)">
+    <rect x="790" y="170" width="230" height="460" rx="40" fill="url(#tokPhone)" fill-opacity="0.95"/>
+    <rect x="806" y="186" width="198" height="428" rx="30" fill="#102D47"/>
+    <circle cx="905" cy="320" r="58" fill="#2F73F2"/>
+    <path d="M878 320h54M905 293v54" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    <rect x="842" y="414" width="126" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="842" y="446" width="92" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.4"/>
+    <rect x="842" y="480" width="126" height="42" rx="21" fill="#2F73F2"/>
+    <text x="905" y="508" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">Commander</text>
+  </g>
+  <text x="90" y="722" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#FFFFFF" fill-opacity="0.7">YAYE ABIBATOU BÂ · BIBA</text>
+</svg>

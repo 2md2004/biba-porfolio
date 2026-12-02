@@ -1,0 +1,18 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bacBg" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7F0FF"/>
+      <stop offset="1" stop-color="#C0D5FB"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bacBg)"/>
+  <circle cx="1080" cy="120" r="240" fill="#2F73F2" fill-opacity="0.12"/>
+  <circle cx="100" cy="680" r="180" fill="#2F73F2" fill-opacity="0.10"/>
+  <text x="86" y="160" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="5" fill="#2F73F2">DIPLÔME · 2024</text>
+  <text x="80" y="390" font-family="Inter, Arial, sans-serif" font-size="190" font-weight="800" letter-spacing="-8" fill="#102D47">BAC</text>
+  <text x="90" y="460" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="700" fill="#102D47">Lycée Mixte DeLaFosse</text>
+  <rect x="90" y="500" width="92" height="5" rx="2.5" fill="#2F73F2"/>
+  <text x="90" y="560" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#102D47" fill-opacity="0.7">Gueule Tapée, Dakar</text>
+  <text x="90" y="600" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#102D47" fill-opacity="0.55">Octobre 2023 – Juillet 2024</text>
+  <text x="90" y="664" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#102D47" fill-opacity="0.45">PARCOURS · BIBA</text>
+</svg>
