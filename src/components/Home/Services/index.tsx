@@ -1,9 +1,15 @@
 import Link from 'next/link';
 import { Icon } from '@iconify/react';
-import { skillCategories } from '@/content/site';
+import type { skillCategories as SkillsContent } from '@/content/site';
 import SectionHeading from '@/components/Common/SectionHeading';
 
-const Services = () => {
+const Services = ({
+  skillCategories,
+  hasProjects,
+}: {
+  skillCategories: typeof SkillsContent;
+  hasProjects: boolean;
+}) => {
   return (
     <section className="bg-section dark:bg-darklight" id="competences">
       <div className="container mx-auto max-w-6xl px-4">
@@ -24,10 +30,10 @@ const Services = () => {
               data-aos-delay={`${(index % 3) * 150}`}
               data-aos-duration="1000"
               data-aos-offset="200"
-              className="flex h-full flex-col rounded-md bg-white p-8 shadow-service dark:bg-darkmode"
+              className="skill-card group flex h-full flex-col rounded-[1.65rem] border border-border/80 bg-white p-7 shadow-service dark:bg-darkmode sm:p-8"
             >
               <div className="flex items-start justify-between">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-Sky-blue-mist/60 text-primary transition-transform duration-300 group-hover:rotate-[-5deg] dark:bg-primary/15">
                   <Icon icon={item.iconify} width="28" height="28" />
                 </span>
                 <span className="text-sm font-bold tracking-[0.18em] text-border dark:text-white/20">
@@ -65,18 +71,20 @@ const Services = () => {
                 </p>
               )}
 
-              <Link
-                href="#projets"
-                className="group mt-7 flex items-center gap-1 text-base font-medium text-primary transition-colors hover:text-blue-700"
-              >
-                Voir mes projets
-                <Icon
-                  icon="ei:chevron-right"
-                  width="26"
-                  height="26"
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </Link>
+              {hasProjects && (
+                <Link
+                  href="#projets"
+                  className="group mt-7 flex items-center gap-1 text-base font-medium text-primary transition-colors hover:text-blue-700"
+                >
+                  Voir mes projets
+                  <Icon
+                    icon="ei:chevron-right"
+                    width="26"
+                    height="26"
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </Link>
+              )}
             </div>
           ))}
         </div>

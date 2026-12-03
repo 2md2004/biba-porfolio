@@ -75,7 +75,7 @@ const SectionHeading = ({
       </div>
 
       <h2
-        className={`mt-6 text-balance text-[clamp(1.9rem,3.4vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] ${
+        className={`mt-6 text-balance text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.045em] ${
           dark ? 'text-white' : 'text-midnight_text dark:text-white'
         } ${titleClassName}`}
       >

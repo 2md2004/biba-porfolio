@@ -122,6 +122,80 @@
   }
 }
 
+.site-theme {
+  color: var(--color-midnight_text);
+  background: #ffffff;
+}
+
+.site-theme section {
+  scroll-margin-top: 6rem;
+}
+
+.site-theme .site-progress {
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
+
+.site-theme .site-link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 220ms ease;
+}
+
+.site-theme .site-link-underline:hover {
+  background-size: 100% 1px;
+}
+
+.site-theme .skill-card {
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+.site-theme .skill-card:hover {
+  transform: translateY(-6px);
+  border-color: rgb(47 115 242 / 35%);
+  box-shadow: 0 24px 60px -38px rgb(16 45 71 / 30%);
+}
+
+.site-theme .project-filter {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.site-theme .journey-timeline {
+  position: relative;
+}
+
+.site-theme .journey-timeline::before {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  background: var(--color-border);
+  content: "";
+}
+
+@media (min-width: 768px) {
+  .site-theme .journey-timeline::before {
+    left: calc(50% - 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-theme .skill-card,
+  .site-theme .project-filter,
+  .site-theme .site-progress {
+    transition: none;
+  }
+}
+
 .margin_top {
   @apply md:mt-[6.25rem] mt-0;
 }

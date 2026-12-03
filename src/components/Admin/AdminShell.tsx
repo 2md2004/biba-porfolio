@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { adminAuth } from '@/lib/admin/store';
 import { cn } from '@/lib/admin/utils';
+import { useAdminData } from '@/lib/admin/store';
 
 const navigation = [
   {
@@ -14,6 +15,16 @@ const navigation = [
     href: '/admin',
     icon: 'solar:widget-5-linear',
     exact: true,
+  },
+  {
+    label: 'Messages',
+    href: '/admin/messages',
+    icon: 'solar:letter-linear',
+  },
+  {
+    label: 'Contenu du site',
+    href: '/admin/contenu',
+    icon: 'solar:case-minimalistic-linear',
   },
   {
     label: 'Ressources',
@@ -39,16 +50,26 @@ const navigation = [
 
 const pageTitles: Record<string, string> = {
   '/admin': 'Tableau de bord',
+  '/admin/messages': 'Messages',
+  '/admin/contenu': 'Contenu du site',
   '/admin/ressources': 'Ressources',
   '/admin/certifications': 'Certifications',
   '/admin/profil': 'Profil & badge',
   '/admin/maintenance': 'Maintenance',
 };
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({
+  children,
+  userEmail,
+}: {
+  children: React.ReactNode;
+  userEmail: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const { ready } = useAdminData();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -61,9 +82,17 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     };
   }, [menuOpen]);
 
-  const logout = () => {
-    adminAuth.signOut();
-    router.push('/admin/login');
+  const logout = async () => {
+    setLogoutError('');
+    try {
+      await adminAuth.signOut();
+      router.replace('/admin/login');
+      router.refresh();
+    } catch (cause) {
+      setLogoutError(
+        cause instanceof Error ? cause.message : 'La déconnexion a échoué.',
+      );
+    }
   };
 
   const isActive = (href: string, exact?: boolean) =>
@@ -140,11 +169,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <div className="mt-7 rounded-2xl border border-primary/15 bg-primary/[0.04] p-3.5">
             <div className="flex items-center gap-2 text-primary">
               <Icon icon="solar:info-circle-linear" width={17} height={17} />
-              <span className="text-xs font-bold">Mode démonstration</span>
+              <span className="text-xs font-bold">Base de données</span>
             </div>
             <p className="mt-1.5 text-[0.72rem] leading-relaxed text-grey">
-              Les données sont enregistrées dans ce navigateur. Aucun serveur
-              n’est connecté pour le moment.
+              {ready
+                ? 'Les contenus sont synchronisés avec Supabase.'
+                : 'Connexion sécurisée à Supabase…'}
             </p>
           </div>
         </nav>
@@ -170,7 +200,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-midnight_text">
-                Yaye Abibatou Bâ
+                {userEmail || 'Administratrice'}
               </p>
               <p className="truncate text-[0.68rem] text-grey">Administratrice</p>
             </div>
@@ -210,9 +240,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[0.68rem] font-bold text-amber-700 sm:inline-flex">
-                <Icon icon="solar:test-tube-linear" width={14} height={14} />
-                Démo
+              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[0.68rem] font-bold text-emerald-700 sm:inline-flex">
+                <Icon icon="solar:shield-check-linear" width={14} height={14} />
+                Supabase
               </span>
               <Link
                 href="/"
@@ -230,19 +260,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </header>
 
         <main className="mx-auto max-w-[75rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-primary/15 bg-white px-4 py-3 shadow-service">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Icon icon="solar:info-circle-linear" width={16} height={16} />
-            </span>
-            <p className="text-xs leading-relaxed text-grey sm:text-[0.8rem]">
-              <strong className="font-semibold text-midnight_text">
-                Interface de démonstration.
-              </strong>{' '}
-              Toutes les actions fonctionnent et sont conservées dans ce
-              navigateur. Le branchement Supabase viendra dans une prochaine
-              étape.
+          {logoutError && (
+            <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {logoutError}
             </p>
-          </div>
+          )}
           {children}
         </main>
       </div>

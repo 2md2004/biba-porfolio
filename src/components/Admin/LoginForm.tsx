@@ -5,33 +5,116 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@iconify/react';
-import { adminAuth } from '@/lib/admin/store';
 import { site } from '@/content/site';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import {
+  getSupabasePublicEnvironment,
+  type SupabasePublicEnvironment,
+} from '@/lib/supabase/env';
 
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState<string>(site.email);
-  const [password, setPassword] = useState('demo2026');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [configured, setConfigured] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (adminAuth.isSignedIn()) {
-      router.replace('/admin');
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('setup') === '1') {
+      setNotice('Configure les variables Supabase dans .env.local avant de te connecter.');
+    } else if (params.get('access') === 'denied') {
+      setError('Ce compte n’a pas le rôle administrateur requis.');
     }
+
+    let environment: SupabasePublicEnvironment | null;
+    try {
+      environment = getSupabasePublicEnvironment();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'La configuration Supabase est invalide.',
+      );
+      return;
+    }
+
+    if (!environment) {
+      setNotice(
+        'Pour activer l’administration, configure les variables Supabase dans .env.local et attribue le rôle admin à ton compte Auth.',
+      );
+      return;
+    }
+    setConfigured(true);
+
+    void (async () => {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
+        if (sessionError?.name === 'AuthSessionMissingError') return;
+        if (sessionError) throw new Error(sessionError.message);
+        if (!sessionData.session) return;
+
+        const { data, error: authError } = await supabase.auth.getUser();
+        if (authError) throw new Error(authError.message);
+        if (!data.user) return;
+
+        const { data: isAdmin, error: adminError } = await supabase.rpc('is_admin');
+        if (adminError) throw new Error(adminError.message);
+        if (isAdmin) {
+          router.replace('/admin');
+          return;
+        }
+
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) throw new Error(signOutError.message);
+        setError('Ce compte n’a pas le rôle administrateur requis.');
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Impossible de vérifier la session.');
+      }
+    })();
   }, [router]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError('Renseigne ton e-mail et ton mot de passe.');
       return;
     }
     setError('');
+    setNotice('');
     setLoading(true);
-    adminAuth.signIn();
-    router.push('/admin');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signInError) throw new Error(signInError.message);
+      if (!data.user) throw new Error('Aucun compte utilisateur n’a été retourné.');
+
+      const { data: isAdmin, error: adminError } = await supabase.rpc('is_admin');
+      if (adminError) {
+        await supabase.auth.signOut();
+        throw new Error(adminError.message);
+      }
+      if (!isAdmin) {
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) throw new Error(signOutError.message);
+        throw new Error('Ce compte n’a pas le rôle administrateur requis.');
+      }
+
+      router.replace('/admin');
+      router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'La connexion a échoué. Réessaie.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -65,7 +148,7 @@ export default function LoginForm() {
                 Connexion
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-grey">
-                Connecte-toi pour gérer tes ressources, certifications et ton profil.
+                Connecte-toi pour gérer les ressources, les certifications et les réglages du portfolio.
               </p>
             </div>
 
@@ -144,9 +227,15 @@ export default function LoginForm() {
                 </p>
               )}
 
+              {notice && (
+                <p className="rounded-xl border border-sky-100 bg-sky-50 px-3 py-2.5 text-xs leading-relaxed text-sky-800">
+                  {notice}
+                </p>
+              )}
+
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !configured}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading ? (
@@ -161,14 +250,13 @@ export default function LoginForm() {
                   </>
                 ) : (
                   <>
-                    Se connecter
+                    {configured ? 'Se connecter' : 'Supabase à configurer'}
                     <Icon icon="solar:arrow-right-linear" width={18} height={18} />
                   </>
                 )}
               </button>
             </form>
 
-            
           </div>
         </div>
       </div>

@@ -5,15 +5,29 @@ import { Icon } from '@iconify/react';
 import Header from '@/components/Layout/Header';
 import Footer from '@/components/Layout/Footer';
 import { getImgPath } from '@/utils/image';
+import {
+  getPortfolioContent,
+  getPortfolioRuntimeSettings,
+  getVisiblePortfolioNavigation,
+} from '@/lib/portfolio/content';
 
 export const metadata: Metadata = {
   title: 'Page introuvable',
 };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const [content, runtime] = await Promise.all([
+    getPortfolioContent(),
+    getPortfolioRuntimeSettings(),
+  ]);
+  const navigation = getVisiblePortfolioNavigation(
+    content,
+    runtime.certifications.length,
+  );
+
   return (
     <>
-      <Header />
+      <Header site={content.site} navigation={navigation} />
       <main id="contenu">
         <section className="bg-white pb-20 pt-40 dark:bg-darkmode">
           <div className="container mx-auto max-w-6xl px-4">
@@ -52,7 +66,11 @@ export default function NotFound() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer
+        site={content.site}
+        navigation={navigation}
+        socialLinks={content.socialLinks}
+      />
     </>
   );
 }

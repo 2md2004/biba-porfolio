@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
 import NextTopLoader from "nextjs-toploader";
 import { site } from "@/content/site";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   keywords: [
     "BIBA",
     "Yaye Abibatou Bâ",
-    "Référent digital",
+    "Référente digitale",
     "portfolio digital",
     "communication digitale",
     "design graphique",
@@ -60,11 +60,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning data-scroll-behavior="smooth">
+      <head>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`(function(){try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}})()`}
+        </Script>
+      </head>
       <body className={inter.className}>
         <NextTopLoader color="#2F73F2" showSpinner={false} />
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );

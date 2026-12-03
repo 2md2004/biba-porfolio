@@ -1,24 +1,55 @@
 'use client'
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { useTheme } from 'next-themes';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import Logo from './Logo';
 import HeaderLink from './Navigation/HeaderLink';
 import MobileHeaderLink from './Navigation/MobileHeaderLink';
-import { navigation, site } from '@/content/site';
+import type { navigation as NavigationContent, site as SiteContent } from '@/content/site';
 
-const Header = () => {
-  const { theme, setTheme } = useTheme();
+const Header = ({
+  navigation,
+  site,
+}: {
+  navigation: typeof NavigationContent;
+  site: typeof SiteContent;
+}) => {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [sticky, setSticky] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
+  useLayoutEffect(() => {
+    let savedTheme: 'light' | 'dark' = 'light';
+    try {
+      savedTheme = window.localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      savedTheme = 'light';
+    }
+
+    document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    setTheme(savedTheme);
+  }, []);
+
   useEffect(() => {
-    const handleScroll = () => setSticky(window.scrollY >= 24);
+    const handleScroll = () => {
+      setSticky(window.scrollY >= 24);
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(
+        scrollableHeight > 0
+          ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
+          : 0,
+      );
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -44,16 +75,29 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 z-50 h-24 w-full py-1 transition-all duration-300 dark:bg-transparent ${
+      className={`fixed top-0 z-50 h-24 w-full py-1 transition-all duration-300 ${
         sticky
-          ? 'bg-white shadow-lg dark:bg-darklight! dark:shadow-dark-md'
-          : 'bg-white/0 shadow-none'
+          ? 'bg-white/95 shadow-[0_8px_30px_-20px_rgba(16,45,71,0.3)] backdrop-blur-xl dark:bg-darklight/95'
+          : 'bg-white/80 shadow-none backdrop-blur-md dark:bg-darkmode/80'
       }`}
     >
+      <div
+        role="progressbar"
+        aria-label="Progression de lecture"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(scrollProgress * 100)}
+        className="absolute inset-x-0 bottom-0 h-[2px] bg-primary/10"
+      >
+        <span
+          className="site-progress block h-full bg-primary"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
       <div className="container mx-auto flex max-w-6xl items-center justify-between p-6">
-        <Logo />
+        <Logo site={site} />
 
-        <nav className="hidden grow items-center justify-center gap-7 lg:flex">
+        <nav aria-label="Navigation principale" className="hidden grow items-center justify-center gap-7 lg:flex">
           {navigation.map((item) => (
             <HeaderLink key={item.href} item={item} />
           ))}
@@ -62,7 +106,12 @@ const Header = () => {
         <div className="flex items-center gap-3">
           <button
             aria-label="Changer de thème"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => {
+              const nextTheme = theme === 'dark' ? 'light' : 'dark';
+              window.localStorage.setItem('theme', nextTheme);
+              document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+              setTheme(nextTheme);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-full text-midnight_text transition-colors hover:bg-section hover:text-primary dark:text-white dark:hover:bg-darkmode"
           >
             <Icon icon="solar:sun-linear" width="22" height="22" className="hidden dark:block" />

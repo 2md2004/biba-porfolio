@@ -1,4 +1,8 @@
 export const getImgPath = (path: string): string => {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
   if (!basePath) {

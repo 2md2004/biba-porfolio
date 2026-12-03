@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { useAdminData } from '@/lib/admin/store';
 import type { Resource, ResourceInput, ResourceKind } from '@/lib/admin/types';
+import { removePortfolioFileIfUnreferenced } from '@/lib/admin/storage';
 import {
   cn,
   formatDate,
@@ -44,8 +45,14 @@ const kindLabels: Record<ResourceKind, string> = {
 };
 
 export default function AdminResourcesPage() {
-  const { data, addResource, updateResource, deleteResource, toggleResource } =
-    useAdminData();
+  const {
+    data,
+    addResource,
+    updateResource,
+    deleteResource,
+    toggleResource,
+    uploadPortfolioFile,
+  } = useAdminData();
   const toast = useToast();
 
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -56,6 +63,9 @@ export default function AdminResourcesPage() {
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | ResourceKind>('all');
   const [moduleFilter, setModuleFilter] = useState('all');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [pageError, setPageError] = useState('');
 
   const modules = useMemo(
     () =>
@@ -100,6 +110,7 @@ export default function AdminResourcesPage() {
   const openCreate = () => {
     setEditing(null);
     setForm(emptyForm);
+    setSelectedFile(null);
     setFormError('');
     setFormOpen(true);
   };
@@ -118,6 +129,7 @@ export default function AdminResourcesPage() {
       fileSize: resource.fileSize,
       published: resource.published,
     });
+    setSelectedFile(null);
     setFormError('');
     setFormOpen(true);
   };
@@ -125,6 +137,7 @@ export default function AdminResourcesPage() {
   const closeForm = () => {
     setFormOpen(false);
     setEditing(null);
+    setSelectedFile(null);
     setFormError('');
   };
 
@@ -132,13 +145,13 @@ export default function AdminResourcesPage() {
     setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
       setFormError('Le titre de la ressource est obligatoire.');
       return;
     }
-    if (form.kind === 'file' && !form.fileName) {
+    if (form.kind === 'file' && !selectedFile && !form.url) {
       setFormError('Ajoute un fichier ou choisis le type « Lien externe ».');
       return;
     }
@@ -147,37 +160,73 @@ export default function AdminResourcesPage() {
       return;
     }
 
-    const payload: ResourceInput = {
-      ...form,
-      title: form.title.trim(),
-      description: form.description.trim(),
-      url: form.kind === 'link' ? form.url.trim() : '',
-      fileName: form.kind === 'file' ? form.fileName : '',
-      fileSize: form.kind === 'file' ? form.fileSize : 0,
-    };
+    setSaving(true);
+    let uploadedUrl: string | null = null;
+    try {
+      const uploaded = selectedFile
+        ? await uploadPortfolioFile(selectedFile, 'resources')
+        : null;
+      uploadedUrl = uploaded?.url ?? null;
+      const payload: ResourceInput = {
+        ...form,
+        title: form.title.trim(),
+        description: form.description.trim(),
+        url: form.kind === 'file' ? uploaded?.url ?? form.url : form.url.trim(),
+        fileName: form.kind === 'file' ? uploaded?.fileName ?? form.fileName : '',
+        fileSize: form.kind === 'file' ? uploaded?.fileSize ?? form.fileSize : 0,
+      };
 
-    if (editing) {
-      updateResource(editing.id, payload);
-      toast('Ressource mise à jour.');
-    } else {
-      addResource(payload);
-      toast('Ressource ajoutée à ton espace.');
+      if (editing) {
+        await updateResource(editing.id, payload);
+        toast('Ressource mise à jour.');
+      } else {
+        await addResource(payload);
+        toast('Ressource ajoutée à ton espace.');
+      }
+      uploadedUrl = null;
+      closeForm();
+    } catch (cause) {
+      let details =
+        cause instanceof Error
+          ? cause.message
+          : 'La ressource n’a pas pu être enregistrée.';
+      if (uploadedUrl) {
+        try {
+          await removePortfolioFileIfUnreferenced(uploadedUrl);
+        } catch (cleanupCause) {
+          const cleanupDetails =
+            cleanupCause instanceof Error
+              ? cleanupCause.message
+              : 'erreur inconnue';
+          details += ` Le fichier téléversé n’a pas pu être nettoyé : ${cleanupDetails}`;
+        }
+      }
+      setFormError(details);
+    } finally {
+      setSaving(false);
     }
-    closeForm();
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!toDelete) return;
-    deleteResource(toDelete.id);
-    toast('Ressource supprimée.', 'info');
-    setToDelete(null);
+    setPageError('');
+    try {
+      await deleteResource(toDelete.id);
+      toast('Ressource supprimée.', 'info');
+      setToDelete(null);
+    } catch (cause) {
+      setPageError(cause instanceof Error ? cause.message : 'La ressource n’a pas pu être supprimée.');
+    }
   };
 
   const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
+    setSelectedFile(file);
     setForm((current) => ({
       ...current,
+      url: '',
       fileName: file.name,
       fileSize: file.size,
     }));
@@ -195,6 +244,12 @@ export default function AdminResourcesPage() {
           </Button>
         }
       />
+
+      {pageError && (
+        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {pageError}
+        </p>
+      )}
 
       <div className="mb-5 rounded-2xl border border-border/80 bg-white p-4 shadow-service">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -347,15 +402,35 @@ export default function AdminResourcesPage() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {resource.kind === 'file' && resource.url && (
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Ouvrir ${resource.fileName}`}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-grey transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+                        >
+                          <Icon icon="solar:download-minimalistic-linear" width={17} height={17} />
+                        </a>
+                      )}
                       <Toggle
                         checked={resource.published}
                         onChange={() => {
-                          toggleResource(resource.id);
-                          toast(
-                            resource.published
-                              ? 'Ressource masquée du portfolio.'
-                              : 'Ressource publiée sur le portfolio.',
-                            'info',
+                          setPageError('');
+                          void toggleResource(resource.id).then(
+                            () =>
+                              toast(
+                                resource.published
+                                  ? 'Ressource masquée du portfolio.'
+                                  : 'Ressource publiée sur le portfolio.',
+                                'info',
+                              ),
+                            (cause: unknown) =>
+                              setPageError(
+                                cause instanceof Error
+                                  ? cause.message
+                                  : 'Le statut n’a pas pu être modifié.',
+                              ),
                           );
                         }}
                         label={`Visibilité de ${resource.title}`}
@@ -442,8 +517,9 @@ export default function AdminResourcesPage() {
               icon={editing ? 'solar:check-circle-linear' : 'solar:add-circle-linear'}
               type="submit"
               form="resource-form"
+              disabled={saving}
             >
-              {editing ? 'Enregistrer' : 'Ajouter la ressource'}
+              {saving ? 'Enregistrement…' : editing ? 'Enregistrer' : 'Ajouter la ressource'}
             </Button>
           </>
         }
@@ -600,6 +676,8 @@ export default function AdminResourcesPage() {
                     label="Retirer le fichier"
                     tone="danger"
                     onClick={() => {
+                      setSelectedFile(null);
+                      setField('url', '');
                       setField('fileName', '');
                       setField('fileSize', 0);
                     }}
@@ -617,13 +695,13 @@ export default function AdminResourcesPage() {
                     Clique pour choisir un fichier
                   </span>
                   <span className="mt-1 text-[0.68rem] text-grey">
-                    PDF, DOC, PPT, XLS, ZIP ou image — 20 Mo max.
+                    PDF, JPG, PNG ou WebP — 5 Mo max.
                   </span>
                   <input
                     id="resource-file"
                     type="file"
                     className="sr-only"
-                    accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,image/*"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp"
                     onChange={onFileChange}
                   />
                 </label>
@@ -635,8 +713,9 @@ export default function AdminResourcesPage() {
                   height={14}
                   className="mt-0.5 shrink-0"
                 />
-                Version démo : le nom et la taille du fichier sont conservés
-                localement. L’upload réel sera activé avec Supabase.
+                Le fichier est stocké dans le bucket public « portfolio » de Supabase.
+                Toute personne disposant de son URL peut y accéder ; ne téléverse pas
+                de document confidentiel.
               </p>
             </div>
           ) : (

@@ -1,24 +1,28 @@
 export const site = {
   brand: "BIBA",
   fullName: "Yaye Abibatou BÂ",
-  role: "Référent Digital",
+  role: "Référente Digitale",
   location: "Dakar, Sénégal",
+  logoPath: "/images/logo/biba-logo.png",
+  logoWhitePath: "/images/logo/biba-logo-white.png",
+  portraitPath: "/images/hero/biba.jpg",
   email: "yayeabibatou.ba@gmail.com",
   phoneDisplay: "+221 77 378 37 36",
   phoneHref: "tel:+221773783736",
   whatsappHref: "https://wa.me/221773783736",
   cvPath: "/cv/yaye-abibatou-ba-cv.pdf",
   tagline:
-    "Je donne vie aux idées à travers le digital, le design et la communication.",
+    "Je transforme les idées en expériences digitales.",
   intro:
     "Créative et passionnée par le numérique, je conçois des contenus visuels et des stratégies de communication pour valoriser les projets et renforcer leur visibilité.",
   availability: "En formation à Sonatel Academy depuis février 2026",
   seo: {
-    title: "BIBA — Yaye Abibatou Bâ | Référent Digital à Dakar",
+    title: "BIBA — Yaye Abibatou Bâ | Référente Digitale à Dakar",
     description:
       "Portfolio de Yaye Abibatou Bâ (BIBA), référente digitale à Dakar : communication digitale, design graphique, création de contenus, audiovisuel et community management.",
+    image: "/images/hero/biba.jpg",
   },
-} as const;
+};
 
 export const navigation = [
   { label: "Accueil", href: "#accueil" },
@@ -27,7 +31,7 @@ export const navigation = [
   { label: "Projets", href: "#projets" },
   { label: "Parcours", href: "#parcours" },
   { label: "Contact", href: "#contact" },
-] as const;
+];
 
 export const socialLinks: { label: string; href: string; icon: string }[] = [
   {
@@ -53,14 +57,14 @@ export const socialLinks: { label: string; href: string; icon: string }[] = [
 ];
 
 export const hero = {
-  eyebrow: "Référent digital — Dakar, Sénégal",
-  title: "Bonjour, je réponds au nom de Yaye Abibatou Bâ.",
+  eyebrow: "Référente digitale — Dakar, Sénégal",
+  title: "Je transforme les idées en expériences digitales.",
   description:
-    "Référente digitale , je transforme les idées en contenus visuels et en stratégies de communication qui donnent de la visibilité aux projets.",
+    "Référente digitale, je transforme les idées en contenus visuels et en stratégies de communication qui donnent de la visibilité aux projets.",
   primaryCta: { label: "Découvrir mes projets", href: "#projets" },
-  secondaryCta: { label: "Télécharger mon CV", href: "/cv/yaye-abibatou-ba-cv.pdf" },
+  secondaryCta: { label: "Me contacter", href: "#contact" },
   badges: ["Design graphique", "Communication digitale", "Audiovisuel"],
-} as const;
+};
 
 export const stats = [
   {
@@ -70,7 +74,7 @@ export const stats = [
   },
   {
     icon: "solar:layers-outline",
-    value: "05",
+    value: "07",
     label: "Domaines de compétences complémentaires",
   },
   {
@@ -78,13 +82,13 @@ export const stats = [
     value: "2026",
     label: "Formation en cours à Sonatel Academy",
   },
-] as const;
+];
 
 export const about = {
   eyebrow: "À propos",
   title: "Créative par nature. Précise par méthode.",
   paragraphs: [
-    "En formation de Référent Digital à Sonatel Academy, je développe mes compétences en communication digitale, design graphique, création de contenus et gestion de projets numériques.",
+    "En formation de référente digitale à Sonatel Academy, je développe mes compétences en communication digitale, design graphique, création de contenus et gestion de projets numériques.",
     "À travers mes projets académiques et mes expériences pratiques, je participe à la conception d’identités visuelles, à la réalisation de supports de communication et au développement de stratégies digitales.",
     "Curieuse, créative et organisée, j’aime transformer les idées en projets concrets et contribuer à leur visibilité.",
   ],
@@ -99,7 +103,7 @@ export const about = {
   ],
   objective:
     "Contribuer à la visibilité et au développement digital des projets et des entreprises.",
-} as const;
+};
 
 export type SkillCategory = {
   id: string;
@@ -130,9 +134,24 @@ export const skillCategories: SkillCategory[] = [
     ],
   },
   {
-    id: "audiovisuel",
+    id: "contenus",
     number: "02",
-    title: "Audiovisuel",
+    title: "Création de contenus",
+    icon: "marketing",
+    iconify: "solar:gallery-edit-outline",
+    summary:
+      "Conception de contenus éditoriaux et visuels pensés pour les supports et les publics ciblés.",
+    tools: [
+      "Création de contenus",
+      "Ligne éditoriale",
+      "Supports de communication",
+      "Contenus pour les réseaux sociaux",
+    ],
+  },
+  {
+    id: "audiovisuel",
+    number: "03",
+    title: "Montage vidéo & audiovisuel",
     icon: "video",
     iconify: "solar:video-frame-play-horizontal-outline",
     summary:
@@ -148,8 +167,8 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     id: "marketing",
-    number: "03",
-    title: "Communication & marketing digital",
+    number: "04",
+    title: "Communication digitale",
     icon: "marketing",
     iconify: "solar:chart-2-outline",
     summary:
@@ -166,7 +185,7 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     id: "community",
-    number: "04",
+    number: "05",
     title: "Community Management",
     icon: "community",
     iconify: "solar:users-group-rounded-outline",
@@ -184,8 +203,8 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     id: "organisation",
-    number: "05",
-    title: "Organisation & outils collaboratifs",
+    number: "06",
+    title: "Gestion de projets digitaux",
     icon: "organisation",
     iconify: "solar:widget-5-outline",
     summary:
@@ -197,6 +216,16 @@ export const skillCategories: SkillCategory[] = [
       "Gestion de projets",
       "Travail en équipe",
     ],
+  },
+  {
+    id: "ux-ui",
+    number: "07",
+    title: "UX/UI Design",
+    icon: "design",
+    iconify: "solar:layers-minimalistic-outline",
+    summary:
+      "Conception de parcours et d’interfaces clairs, cohérents et agréables à utiliser.",
+    tools: ["Figma", "Maquettes", "Prototypage", "Principes UX/UI"],
   },
 ];
 
@@ -328,6 +357,64 @@ export const projects: Project[] = [
     ],
     cover: "/images/projects/clip.svg",
   },
+  {
+    slug: "birima-heritage-du-cayor",
+    number: "05",
+    title: "BIRIMA — L’Héritage du Cayor",
+    subtitle: "Visuel teaser annonçant la sortie prochaine du projet",
+    category: "Design graphique / Communication digitale",
+    shortDescription:
+      "Visuel de présentation de BIRIMA — L’Héritage du Cayor, bientôt disponible.",
+    missions: [
+      "Création d’un visuel teaser pour le projet BIRIMA",
+      "Conception d’un support de communication pour annoncer sa sortie",
+    ],
+    skills: ["Design graphique", "Communication visuelle", "Création de contenu"],
+    cover: "/images/projects/birima-teaser.jpg",
+    coverFit: "contain",
+  },
+  {
+    slug: "inastore",
+    number: "06",
+    title: "InaStore",
+    subtitle:
+      "Boutique en ligne d’une marque de mode contemporaine, élégante et minimaliste",
+    category: "E-commerce / UX/UI Design",
+    shortDescription:
+      "INA propose un vestiaire contemporain aux coupes précises, aux matières choisies et aux séries limitées. InaStore permet de découvrir les collections, consulter les produits, choisir une taille, ajouter au panier et suivre l’actualité de la marque.",
+    missions: [
+      "Présentation des collections et des produits en séries limitées",
+      "Parcours d’achat avec consultation des produits, choix de taille et ajout au panier",
+      "Mise en valeur de l’univers éditorial et de l’actualité de la marque",
+    ],
+    skills: ["E-commerce", "UX/UI Design", "Design éditorial", "Mode"],
+    cover: "/images/projects/inastore-cover.webp",
+    coverFit: "contain",
+  },
+  {
+    slug: "yengu",
+    number: "07",
+    title: "Yengu",
+    subtitle: "Application mobile de recherche d’activités de loisirs à Dakar",
+    category: "Application mobile / UX/UI Design",
+    shortDescription:
+      "Yengu aide les habitants de Dakar à trouver une activité de loisirs adaptée à leurs envies, leur budget, leur quartier et leurs disponibilités. Le projet vise à rendre la recherche simple, rapide et agréable, même pour un premier utilisateur.",
+    missions: [
+      "Création du logo et définition de l’identité visuelle",
+      "Définition d’une palette de couleurs et d’une hiérarchie typographique",
+      "Réalisation d’un style guide et d’un design system avec des composants réutilisables",
+      "Conception d’un prototype Figma cliquable de 7 écrans : Accueil, Explorer, Filtres, Détail, Favoris, Organisateur et Profil",
+    ],
+    skills: [
+      "UX/UI Design",
+      "Figma",
+      "Prototype interactif",
+      "Design system",
+      "Identité visuelle",
+    ],
+    cover: "/images/projects/yengu-app.webp",
+    coverFit: "contain",
+  },
 ];
 
 export type JourneyItem = {
@@ -381,5 +468,5 @@ export const contact = {
   intro:
     "Une question, une collaboration, un projet à rendre visible ? Écrivez-moi, je serai ravie d’en discuter.",
   formNote:
-    "Ce formulaire ouvre votre messagerie avec le message prérempli. Vous pouvez aussi m’écrire directement par e-mail.",
-} as const;
+    "Votre message sera transmis directement. Vous pouvez aussi m’écrire par e-mail.",
+};

@@ -6,7 +6,7 @@ const HeaderLink = ({ item }: { item: HeaderItem }) => {
   return (
     <Link
       href={item.href}
-      className="flex py-2 text-base font-normal text-midnight_text transition-colors hover:text-primary dark:text-white dark:hover:text-primary"
+      className="site-link-underline flex py-2 text-base font-medium text-midnight_text transition-colors hover:text-primary dark:text-white dark:hover:text-primary"
     >
       {item.label}
     </Link>

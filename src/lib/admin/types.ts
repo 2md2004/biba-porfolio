@@ -21,6 +21,7 @@ export type Certification = {
   issuer: string;
   obtainedOn: string;
   verificationUrl: string;
+  fileUrl: string;
   fileName: string;
   fileSize: number;
   visible: boolean;
@@ -32,6 +33,7 @@ export type EmploymentStatus = 'none' | 'poste' | 'stage' | 'disponible' | 'free
 export type Profile = {
   status: EmploymentStatus;
   statusDetail: string;
+  heroPhotoUrl: string;
 };
 
 export type AdminSettings = {

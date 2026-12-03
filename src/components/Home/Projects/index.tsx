@@ -5,7 +5,7 @@ import { Icon } from '@iconify/react';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
-import { projects, type Project } from '@/content/site';
+import type { Project } from '@/content/site';
 import { getImgPath } from '@/utils/image';
 import SectionHeading from '@/components/Common/SectionHeading';
 
@@ -25,11 +25,22 @@ const settings = {
   ],
 };
 
-const Projects = () => {
+const Projects = ({ projects }: { projects: Project[] }) => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [activeCategory, setActiveCategory] = useState('Tous');
   const triggerRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const projectCategories = [
+    'Tous',
+    ...new Set(projects.map((project) => project.category.split(' / ')[0])),
+  ];
+  const filteredProjects =
+    activeCategory === 'Tous'
+      ? projects
+      : projects.filter(
+          (project) => project.category.split(' / ')[0] === activeCategory,
+        );
 
   const openProject = (project: Project, event: React.MouseEvent<HTMLElement>) => {
     triggerRef.current = event.currentTarget;
@@ -83,21 +94,38 @@ const Projects = () => {
   return (
     <>
       <section id="projets" className="scroll-mt-24 bg-white dark:bg-darkmode">
-        <div className="px-8 lg:px-0">
+        <div className="container mx-auto max-w-6xl px-4">
           <SectionHeading
             number="03"
             eyebrow="Portfolio"
-            title="Explorez mes projets"
+            title="Des idées devenues projets"
             description="Une sélection de projets académiques et pratiques : identité visuelle, supports de communication, stratégie digitale et audiovisuel."
             align="center"
-            className="mb-12"
+            className="mb-8"
           />
+          <div className="mb-9 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrer les projets">
+            {projectCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+                className={`project-filter rounded-full border px-4 py-2 text-sm font-semibold ${
+                  activeCategory === category
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-white text-secondary hover:border-primary hover:text-primary dark:border-dark_border dark:bg-darklight dark:text-white/70'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="m-auto max-w-[1600px] px-0 lg:px-9">
           <div className="project-slider">
-            <Slider {...settings}>
-              {projects.map((project) => (
+            <Slider key={activeCategory} {...settings}>
+              {filteredProjects.map((project) => (
                 <div key={project.slug} className="px-3 pb-8">
                   <button
                     type="button"
@@ -105,25 +133,27 @@ const Projects = () => {
                     className="group block h-full w-full text-left"
                     aria-label={`Voir le projet ${project.title}`}
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-white dark:border-dark_border dark:bg-darklight">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-border bg-section dark:border-dark_border dark:bg-darklight">
                       <Image
                         src={getImgPath(project.cover)}
                         alt={`Couverture du projet ${project.title}`}
                         fill
-                        loading="eager"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className={`transition-transform duration-500 group-hover:scale-105 group-hover:cursor-pointer ${
                           project.coverFit === 'contain' ? 'object-contain' : 'object-cover'
                         }`}
                       />
-                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-[0.12em] text-primary backdrop-blur">
+                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-[0.12em] text-primary shadow-sm backdrop-blur">
                         {project.number}
                       </span>
+                      <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-midnight_text opacity-0 shadow-md transition-all duration-300 group-hover:opacity-100">
+                        <Icon icon="solar:arrow-right-up-linear" width="18" height="18" />
+                      </span>
                     </div>
-                    <h4 className="pb-1 pt-7 text-2xl font-bold text-midnight_text transition-colors group-hover:text-primary dark:text-white">
+                    <h4 className="pb-1 pt-6 text-2xl font-semibold tracking-[-0.03em] text-midnight_text transition-colors group-hover:text-primary dark:text-white">
                       {project.title}
                     </h4>
-                    <p className="text-lg font-normal text-secondary transition-colors group-hover:text-primary dark:text-white/50">
+                    <p className="text-sm font-medium text-secondary transition-colors dark:text-white/50">
                       {project.category}
                     </p>
                     <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">

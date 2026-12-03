@@ -10,6 +10,12 @@ import { Badge, PageHeader, StatCard } from '@/components/Admin/ui';
 
 const quickActions = [
   {
+    href: '/admin/contenu',
+    icon: 'solar:case-minimalistic-linear',
+    title: 'Gérer le contenu du site',
+    description: 'Projets, compétences, parcours et liens sociaux.',
+  },
+  {
     href: '/admin/ressources',
     icon: 'solar:folder-with-files-linear',
     title: 'Ajouter une ressource',

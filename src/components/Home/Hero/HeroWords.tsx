@@ -2,14 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-const specialties = [
-  'design graphique',
-  'communication digitale',
-  'création de contenus',
-  'montage vidéo',
-  'community management',
-];
-
 const TYPING_SPEED = 75;
 const DELETING_SPEED = 35;
 const HOLD_TIME = 1600;
@@ -17,7 +9,7 @@ const BETWEEN_TIME = 350;
 
 type Phase = 'typing' | 'holding' | 'deleting';
 
-const HeroWords = () => {
+const HeroWords = ({ specialties }: { specialties: readonly string[] }) => {
   const [index, setIndex] = useState(0);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>('typing');
@@ -33,7 +25,7 @@ const HeroWords = () => {
   }, []);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || specialties.length === 0) return;
     const word = specialties[index];
     let timeout: number | undefined;
 
@@ -60,6 +52,8 @@ const HeroWords = () => {
 
     return () => window.clearTimeout(timeout);
   }, [text, phase, index, reduceMotion]);
+
+  if (specialties.length === 0) return null;
 
   return (
     <div className="flex min-h-8 flex-wrap items-baseline gap-x-2 pt-1 text-lg font-semibold md:text-xl">

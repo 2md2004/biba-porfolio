@@ -7,6 +7,7 @@ import type {
   Certification,
   CertificationInput,
 } from '@/lib/admin/types';
+import { removePortfolioFileIfUnreferenced } from '@/lib/admin/storage';
 import { cn, formatDate, formatFileSize, getHostname } from '@/lib/admin/utils';
 import {
   Badge,
@@ -26,6 +27,7 @@ const emptyForm: CertificationInput = {
   issuer: '',
   obtainedOn: '',
   verificationUrl: '',
+  fileUrl: '',
   fileName: '',
   fileSize: 0,
   visible: true,
@@ -38,6 +40,7 @@ export default function AdminCertificationsPage() {
     updateCertification,
     deleteCertification,
     toggleCertification,
+    uploadPortfolioFile,
   } = useAdminData();
   const toast = useToast();
 
@@ -46,10 +49,14 @@ export default function AdminCertificationsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [formError, setFormError] = useState('');
   const [toDelete, setToDelete] = useState<Certification | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [pageError, setPageError] = useState('');
 
   const openCreate = () => {
     setEditing(null);
     setForm(emptyForm);
+    setSelectedFile(null);
     setFormError('');
     setFormOpen(true);
   };
@@ -61,10 +68,12 @@ export default function AdminCertificationsPage() {
       issuer: certification.issuer,
       obtainedOn: certification.obtainedOn,
       verificationUrl: certification.verificationUrl,
+      fileUrl: certification.fileUrl,
       fileName: certification.fileName,
       fileSize: certification.fileSize,
       visible: certification.visible,
     });
+    setSelectedFile(null);
     setFormError('');
     setFormOpen(true);
   };
@@ -72,6 +81,7 @@ export default function AdminCertificationsPage() {
   const closeForm = () => {
     setFormOpen(false);
     setEditing(null);
+    setSelectedFile(null);
     setFormError('');
   };
 
@@ -82,7 +92,7 @@ export default function AdminCertificationsPage() {
     setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
       setFormError('Le nom de la certification est obligatoire.');
@@ -97,35 +107,74 @@ export default function AdminCertificationsPage() {
       return;
     }
 
-    const payload: CertificationInput = {
-      ...form,
-      title: form.title.trim(),
-      issuer: form.issuer.trim(),
-      verificationUrl: form.verificationUrl.trim(),
-    };
+    setSaving(true);
+    let uploadedUrl: string | null = null;
+    try {
+      const uploaded = selectedFile
+        ? await uploadPortfolioFile(selectedFile, 'certifications')
+        : null;
+      uploadedUrl = uploaded?.url ?? null;
+      const payload: CertificationInput = {
+        ...form,
+        title: form.title.trim(),
+        issuer: form.issuer.trim(),
+        verificationUrl: form.verificationUrl.trim(),
+        fileUrl: uploaded?.url ?? form.fileUrl,
+        fileName: uploaded?.fileName ?? form.fileName,
+        fileSize: uploaded?.fileSize ?? form.fileSize,
+      };
 
-    if (editing) {
-      updateCertification(editing.id, payload);
-      toast('Certification mise à jour.');
-    } else {
-      addCertification(payload);
-      toast('Certification ajoutée.');
+      if (editing) {
+        await updateCertification(editing.id, payload);
+        toast('Certification mise à jour.');
+      } else {
+        await addCertification(payload);
+        toast('Certification ajoutée.');
+      }
+      uploadedUrl = null;
+      closeForm();
+    } catch (cause) {
+      let details =
+        cause instanceof Error
+          ? cause.message
+          : 'La certification n’a pas pu être enregistrée.';
+      if (uploadedUrl) {
+        try {
+          await removePortfolioFileIfUnreferenced(uploadedUrl);
+        } catch (cleanupCause) {
+          const cleanupDetails =
+            cleanupCause instanceof Error
+              ? cleanupCause.message
+              : 'erreur inconnue';
+          details += ` Le fichier téléversé n’a pas pu être nettoyé : ${cleanupDetails}`;
+        }
+      }
+      setFormError(details);
+    } finally {
+      setSaving(false);
     }
-    closeForm();
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!toDelete) return;
-    deleteCertification(toDelete.id);
-    toast('Certification supprimée.', 'info');
-    setToDelete(null);
+    setPageError('');
+    try {
+      await deleteCertification(toDelete.id);
+      toast('Certification supprimée.', 'info');
+      setToDelete(null);
+    } catch (cause) {
+      setPageError(cause instanceof Error ? cause.message : 'La certification n’a pas pu être supprimée.');
+    }
   };
 
   const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
+    setSelectedFile(file);
     setForm((current) => ({
       ...current,
+      fileUrl: '',
       fileName: file.name,
       fileSize: file.size,
     }));
@@ -147,6 +196,12 @@ export default function AdminCertificationsPage() {
           </Button>
         }
       />
+
+      {pageError && (
+        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {pageError}
+        </p>
+      )}
 
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border/80 bg-white px-4 py-3 shadow-service">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
@@ -259,15 +314,35 @@ export default function AdminCertificationsPage() {
                 )}
 
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-4">
+                  {certification.fileUrl ? (
+                    <a
+                      href={certification.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Ouvrir ${certification.fileName}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-grey transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+                    >
+                      <Icon icon="solar:download-minimalistic-linear" width={17} height={17} />
+                    </a>
+                  ) : <span />}
                   <Toggle
                     checked={certification.visible}
                     onChange={() => {
-                      toggleCertification(certification.id);
-                      toast(
-                        certification.visible
-                          ? 'Certification masquée du portfolio.'
-                          : 'Certification affichée sur le portfolio.',
-                        'info',
+                      setPageError('');
+                      void toggleCertification(certification.id).then(
+                        () =>
+                          toast(
+                            certification.visible
+                              ? 'Certification masquée du portfolio.'
+                              : 'Certification affichée sur le portfolio.',
+                            'info',
+                          ),
+                        (cause: unknown) =>
+                          setPageError(
+                            cause instanceof Error
+                              ? cause.message
+                              : 'La visibilité n’a pas pu être modifiée.',
+                          ),
                       );
                     }}
                     label={`Visibilité de ${certification.title}`}
@@ -307,8 +382,9 @@ export default function AdminCertificationsPage() {
               icon={editing ? 'solar:check-circle-linear' : 'solar:add-circle-linear'}
               type="submit"
               form="certification-form"
+              disabled={saving}
             >
-              {editing ? 'Enregistrer' : 'Ajouter la certification'}
+              {saving ? 'Enregistrement…' : editing ? 'Enregistrer' : 'Ajouter la certification'}
             </Button>
           </>
         }
@@ -397,6 +473,8 @@ export default function AdminCertificationsPage() {
                   label="Retirer l’attestation"
                   tone="danger"
                   onClick={() => {
+                    setSelectedFile(null);
+                    setField('fileUrl', '');
                     setField('fileName', '');
                     setField('fileSize', 0);
                   }}
@@ -414,18 +492,22 @@ export default function AdminCertificationsPage() {
                   Joindre une attestation
                 </span>
                 <span className="mt-1 text-[0.68rem] text-grey">
-                  PDF, JPG ou PNG — optionnel pour la démo.
+                  PDF, JPG, PNG ou WebP — 5 Mo max.
                 </span>
                 <input
                   id="cert-file"
                   type="file"
                   className="sr-only"
-                  accept=".pdf,.jpg,.jpeg,.png,image/*"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp"
                   onChange={onFileChange}
                 />
               </label>
             )}
           </div>
+          <p className="text-[0.68rem] leading-relaxed text-grey">
+            Les attestations sont stockées dans le bucket public « portfolio ».
+            Leur URL permet d’y accéder ; ne joins pas de document confidentiel.
+          </p>
 
           <div className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-section/50 px-4 py-3">
             <div>

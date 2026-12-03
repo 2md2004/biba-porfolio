@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
 import { useAdminData } from '@/lib/admin/store';
+import { removePortfolioFileIfUnreferenced } from '@/lib/admin/storage';
 import {
   getStatusOption,
   statusOptions,
@@ -21,11 +22,16 @@ import {
 } from '@/components/Admin/ui';
 
 export default function AdminProfilePage() {
-  const { data, updateProfile } = useAdminData();
+  const { data, updateProfile, updateHeroPhoto, uploadPortfolioFile } = useAdminData();
   const toast = useToast();
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [status, setStatus] = useState<EmploymentStatus>(data.profile.status);
   const [detail, setDetail] = useState(data.profile.statusDetail);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoError, setPhotoError] = useState('');
 
   useEffect(() => {
     setStatus(data.profile.status);
@@ -36,11 +42,76 @@ export default function AdminProfilePage() {
   const hasChanges =
     status !== data.profile.status || detail !== data.profile.statusDetail;
 
-  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateProfile({ status, statusDetail: detail.trim() });
-    toast('Badge du profil mis à jour.');
+    setSaving(true);
+    setSaveError('');
+    try {
+      await updateProfile({ status, statusDetail: detail.trim() });
+      toast('Badge du profil mis à jour.');
+    } catch (cause) {
+      setSaveError(cause instanceof Error ? cause.message : 'Le badge n’a pas pu être enregistré.');
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const handlePhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setPhotoError('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setPhotoError('Choisis une image JPG, PNG ou WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError('La photo ne peut pas dépasser 5 Mo.');
+      return;
+    }
+
+    setPhotoSaving(true);
+    let uploadedUrl: string | null = null;
+    try {
+      const previousPhotoUrl = data.profile.heroPhotoUrl;
+      const uploaded = await uploadPortfolioFile(file, 'profile');
+      uploadedUrl = uploaded.url;
+      await updateHeroPhoto(uploaded.url);
+      uploadedUrl = null;
+      toast('Photo du portfolio mise à jour.');
+      if (previousPhotoUrl && previousPhotoUrl !== uploaded.url) {
+        try {
+          await removePortfolioFileIfUnreferenced(previousPhotoUrl);
+        } catch (cause) {
+          const details =
+            cause instanceof Error ? cause.message : 'erreur inconnue';
+          setPhotoError(
+            `La nouvelle photo est enregistrée, mais l’ancienne n’a pas pu être nettoyée : ${details}`,
+          );
+        }
+      }
+    } catch (cause) {
+      let details =
+        cause instanceof Error ? cause.message : 'La photo n’a pas pu être enregistrée.';
+      if (uploadedUrl) {
+        try {
+          await removePortfolioFileIfUnreferenced(uploadedUrl);
+        } catch (cleanupCause) {
+          const cleanupDetails =
+            cleanupCause instanceof Error
+              ? cleanupCause.message
+              : 'erreur inconnue';
+          details += ` Le nouveau fichier n’a pas pu être nettoyé : ${cleanupDetails}`;
+        }
+      }
+      setPhotoError(details);
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const portraitUrl = data.profile.heroPhotoUrl || site.portraitPath;
 
   return (
     <div>
@@ -50,13 +121,19 @@ export default function AdminProfilePage() {
         description="Choisis le statut affiché sur ton portfolio : en poste, en stage, disponible ou disponible en freelance."
       />
 
+      {saveError && (
+        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {saveError}
+        </p>
+      )}
+
       <form onSubmit={handleSave} className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-service sm:p-6">
             <div className="flex flex-wrap items-center gap-4">
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border bg-section">
                 <Image
-                  src="/images/hero/biba.jpg"
+                  src={portraitUrl}
                   alt={site.fullName}
                   fill
                   sizes="64px"
@@ -84,9 +161,56 @@ export default function AdminProfilePage() {
               </Badge>
             </div>
             <p className="mt-4 rounded-xl bg-section/70 px-3.5 py-2.5 text-[0.72rem] leading-relaxed text-grey">
-              Ces informations proviennent de ton portfolio. La photo et les
-              coordonnées se modifient directement dans le contenu du site.
+              L’identité et les coordonnées publiques proviennent de la ligne
+              correspondante dans la table Supabase « profil ».
             </p>
+          </div>
+
+          <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-service sm:p-6">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-section">
+                <Image
+                  src={portraitUrl}
+                  alt={`Portrait de ${site.fullName}`}
+                  fill
+                  sizes="80px"
+                  className="object-cover object-top"
+                />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold text-midnight_text">
+                  Photo du portfolio
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-grey">
+                  La photo est téléversée dans Supabase Storage et utilisée sur le
+                  hero et la section À propos. JPG, PNG ou WebP, 5 Mo maximum.
+                </p>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={handlePhotoChange}
+                  aria-label="Choisir la photo du portfolio"
+                />
+                <Button
+                  icon="solar:upload-linear"
+                  className="mt-3"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={photoSaving}
+                >
+                  {photoSaving ? 'Téléversement…' : 'Choisir une photo'}
+                </Button>
+              </div>
+            </div>
+            {photoError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+              >
+                {photoError}
+              </p>
+            )}
           </div>
 
           <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-service sm:p-6">
@@ -188,14 +312,14 @@ export default function AdminProfilePage() {
                   setStatus(data.profile.status);
                   setDetail(data.profile.statusDetail);
                 }}
-                disabled={!hasChanges}
+                disabled={!hasChanges || saving}
               >
                 Annuler
               </Button>
               <Button
                 type="submit"
                 icon="solar:check-circle-linear"
-                disabled={!hasChanges}
+                disabled={!hasChanges || saving}
               >
                 Enregistrer le badge
               </Button>
@@ -221,7 +345,7 @@ export default function AdminProfilePage() {
               <div className="relative px-4 pb-4">
                 <span className="relative -mt-8 block h-16 w-16 overflow-hidden rounded-2xl border-4 border-white bg-section shadow-sm">
                   <Image
-                    src="/images/hero/biba.jpg"
+                    src={portraitUrl}
                     alt={site.fullName}
                     fill
                     sizes="64px"
@@ -268,8 +392,7 @@ export default function AdminProfilePage() {
                 height={14}
                 className="mt-0.5 shrink-0"
               />
-              Aperçu indicatif. Le badge sera intégré au hero et à la carte de
-              présentation lors du branchement.
+              Le badge s’affiche sur le hero du portfolio dès que tu l’enregistres.
             </p>
           </div>
 

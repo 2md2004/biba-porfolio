@@ -1,13 +1,27 @@
 'use client'
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
-import { contact, site } from '@/content/site';
+import type {
+  contact as contactContent,
+  site as siteContent,
+  socialLinks as socialContent,
+  skillCategories as skillContent,
+} from '@/content/site';
 import SectionHeading from '@/components/Common/SectionHeading';
+import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { getSupabasePublicEnvironment } from '@/lib/supabase/env';
 
 const inputClass =
-  'w-full rounded-lg border border-border bg-transparent px-4 py-3 text-base text-midnight_text transition-colors placeholder:text-grey focus:border-primary focus-visible:outline-0 dark:border-dark_border dark:text-white dark:focus:border-primary';
+  'w-full rounded-xl border border-border bg-white px-4 py-3.5 text-base text-midnight_text transition-colors placeholder:text-grey/75 focus:border-primary focus-visible:outline-0 dark:border-dark_border dark:bg-darklight dark:text-white dark:focus:border-primary';
 
-const Contact = () => {
+type ContactProps = {
+  contact: typeof contactContent;
+  site: typeof siteContent;
+  socialLinks: typeof socialContent;
+  skillCategories: typeof skillContent;
+};
+
+const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) => {
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -16,25 +30,59 @@ const Contact = () => {
     message: '',
   });
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [usedEmailFallback, setUsedEmailFallback] = useState(false);
+  const supabaseConfigured = Boolean(getSupabasePublicEnvironment());
 
   const update = (field: keyof typeof form) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => setForm((current) => ({ ...current, [field]: event.target.value }));
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const subject = form.subject || `Prise de contact — ${form.firstName} ${form.lastName}`;
-    const body = [
-      `Nom : ${form.firstName} ${form.lastName}`,
-      `E-mail : ${form.email}`,
-      '',
-      form.message,
-    ].join('\n');
+    setSendError('');
+    setSent(false);
+    setSending(true);
+    try {
+      if (!getSupabasePublicEnvironment()) {
+        setUsedEmailFallback(true);
+        const subject =
+          form.subject || `Prise de contact — ${form.firstName} ${form.lastName}`;
+        const body = [
+          `Nom : ${form.firstName} ${form.lastName}`,
+          `E-mail : ${form.email}`,
+          '',
+          form.message,
+        ].join('\n');
+        window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
+          subject,
+        )}&body=${encodeURIComponent(body)}`;
+        setSent(true);
+        return;
+      }
 
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+      const { error } = await createSupabaseBrowserClient()
+        .from('messages')
+        .insert({
+          name: `${form.firstName.trim()} ${form.lastName.trim()}`.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+        });
+      if (error) throw new Error(error.message);
+      setUsedEmailFallback(false);
+      setSent(true);
+      setForm({ firstName: '', lastName: '', email: '', subject: '', message: '' });
+    } catch (cause) {
+      setSendError(
+        cause instanceof Error
+          ? cause.message
+          : 'Le message n’a pas pu être envoyé. Réessaie ou écris-moi directement.',
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -98,21 +146,49 @@ const Contact = () => {
             </div>
 
             <div className="pt-10">
-              <p className="pb-4 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
-                Disponible pour
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {['Design graphique', 'Communication digitale', 'Audiovisuel', 'Community management'].map(
-                  (item) => (
+              {skillCategories.length > 0 && (
+                <>
+                  <p className="pb-4 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
+                    Disponible pour
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    {skillCategories.map((item) => (
                     <span
-                      key={item}
+                      key={item.id}
                       className="rounded-full border border-dark_border px-3.5 py-1.5 text-sm text-white/70"
                     >
-                      {item}
+                      {item.title}
                     </span>
-                  ),
-                )}
-              </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              {socialLinks.length > 0 && (
+                <div
+                  className={`${skillCategories.length > 0 ? 'mt-8' : ''} flex items-center gap-3`}
+                >
+                  <span className="text-sm font-semibold text-white/50">
+                    Retrouvez-moi
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {socialLinks.map((link) => {
+                      const isExternal = link.href.startsWith('http');
+                      return (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target={isExternal ? '_blank' : undefined}
+                          rel={isExternal ? 'noopener noreferrer' : undefined}
+                          aria-label={link.label}
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-midnight_text"
+                        >
+                          <Icon icon={link.icon} width="18" height="18" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -122,7 +198,7 @@ const Contact = () => {
             data-aos-delay="200"
             data-aos-duration="1000"
           >
-            <div className="relative z-10 mx-auto mt-2 max-w-[50rem] rounded-xl bg-white px-6 py-8 shadow-deatail_shadow dark:bg-darkmode sm:px-9">
+            <div className="relative z-10 mx-auto mt-2 max-w-[50rem] rounded-[1.75rem] bg-white px-6 py-8 shadow-deatail_shadow dark:bg-darkmode sm:px-9 sm:py-10">
               <h2 className="mb-2 text-2xl font-bold text-midnight_text dark:text-white">
                 Démarrons la conversation
               </h2>
@@ -130,10 +206,12 @@ const Contact = () => {
                 {contact.formNote}
               </p>
 
-              <form className="flex w-full flex-wrap justify-between gap-4" onSubmit={handleSubmit}>
-                <div className="flex w-full gap-4">
+              <form className="grid w-full grid-cols-1 gap-4" onSubmit={handleSubmit} aria-busy={sending}>
+                <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="sr-only" htmlFor="contact-first-name">Prénom</label>
                   <input
                     className={inputClass}
+                    id="contact-first-name"
                     type="text"
                     name="firstName"
                     placeholder="Prénom"
@@ -142,8 +220,10 @@ const Contact = () => {
                     value={form.firstName}
                     onChange={update('firstName')}
                   />
+                  <label className="sr-only" htmlFor="contact-last-name">Nom</label>
                   <input
                     className={inputClass}
+                    id="contact-last-name"
                     type="text"
                     name="lastName"
                     placeholder="Nom"
@@ -155,8 +235,10 @@ const Contact = () => {
                 </div>
 
                 <div className="w-full">
+                  <label className="sr-only" htmlFor="contact-email">Adresse e-mail</label>
                   <input
                     className={inputClass}
+                    id="contact-email"
                     type="email"
                     name="email"
                     placeholder="votre@email.com"
@@ -168,8 +250,10 @@ const Contact = () => {
                 </div>
 
                 <div className="w-full">
+                  <label className="sr-only" htmlFor="contact-subject">Sujet du message</label>
                   <input
                     className={inputClass}
+                    id="contact-subject"
                     type="text"
                     name="subject"
                     placeholder="Sujet du message"
@@ -179,8 +263,10 @@ const Contact = () => {
                 </div>
 
                 <div className="w-full">
+                  <label className="sr-only" htmlFor="contact-message">Votre message</label>
                   <textarea
                     className={`${inputClass} h-[9.375rem] resize-none`}
+                    id="contact-message"
                     name="message"
                     placeholder="Parlez-moi de votre projet"
                     required
@@ -190,16 +276,27 @@ const Contact = () => {
                 </div>
 
                 <button
-                  className="w-full rounded-lg bg-primary py-3 font-medium text-white transition-colors hover:bg-blue-700"
+                  className="w-full rounded-full bg-primary py-4 font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-wait disabled:opacity-70"
                   type="submit"
+                  disabled={sending}
                 >
-                  Envoyer le message
+                  {sending ? 'Envoi en cours…' : 'Envoyer le message'}
                 </button>
+
+                {sendError && (
+                  <p role="alert" className="w-full rounded-lg bg-rose-50 px-3 py-2 text-center text-xs text-rose-700">
+                    {sendError}
+                  </p>
+                )}
 
                 <p className="w-full text-center text-xs text-grey dark:text-white/40" aria-live="polite">
                   {sent
-                    ? 'Votre messagerie devrait s’ouvrir avec le message prérempli.'
-                    : 'En envoyant, votre logiciel de messagerie s’ouvrira avec le message prérempli.'}
+                    ? usedEmailFallback
+                      ? 'Votre logiciel de messagerie devrait s’ouvrir avec le message prérempli.'
+                      : 'Merci ! Votre message a bien été envoyé.'
+                    : supabaseConfigured
+                      ? contact.formNote
+                      : 'Sans configuration Supabase, votre messagerie s’ouvrira avec le message prérempli.'}
                 </p>
               </form>
             </div>

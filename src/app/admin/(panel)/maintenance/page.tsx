@@ -21,6 +21,8 @@ export default function AdminMaintenancePage() {
 
   const [maintenance, setMaintenance] = useState(data.settings.maintenance);
   const [message, setMessage] = useState(data.settings.message);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     setMaintenance(data.settings.maintenance);
@@ -30,15 +32,23 @@ export default function AdminMaintenancePage() {
   const hasChanges =
     maintenance !== data.settings.maintenance || message !== data.settings.message;
 
-  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateSettings({ maintenance, message: message.trim() });
-    toast(
-      maintenance
-        ? 'Mode maintenance activé.'
-        : 'Mode maintenance désactivé.',
-      maintenance ? 'info' : 'success',
-    );
+    setSaving(true);
+    setSaveError('');
+    try {
+      await updateSettings({ maintenance, message: message.trim() });
+      toast(
+        maintenance
+          ? 'Mode maintenance activé.'
+          : 'Mode maintenance désactivé.',
+        maintenance ? 'info' : 'success',
+      );
+    } catch (cause) {
+      setSaveError(cause instanceof Error ? cause.message : 'Les réglages n’ont pas pu être enregistrés.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -48,6 +58,12 @@ export default function AdminMaintenancePage() {
         title="Mode maintenance"
         description="Mets le portfolio en pause pendant une mise à jour, sans perdre accès à ton espace d’administration."
       />
+
+      {saveError && (
+        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {saveError}
+        </p>
+      )}
 
       <div
         className={cn(
@@ -186,14 +202,14 @@ export default function AdminMaintenancePage() {
                   setMaintenance(data.settings.maintenance);
                   setMessage(data.settings.message);
                 }}
-                disabled={!hasChanges}
+                disabled={!hasChanges || saving}
               >
                 Annuler
               </Button>
               <Button
                 type="submit"
                 icon="solar:check-circle-linear"
-                disabled={!hasChanges}
+                disabled={!hasChanges || saving}
               >
                 Enregistrer
               </Button>
@@ -311,7 +327,7 @@ export default function AdminMaintenancePage() {
                 className="mt-0.5 shrink-0"
               />
               Aperçu indicatif. L’application réelle du mode maintenance au site
-              public sera branchée avec Supabase.
+              public est synchronisée avec la table Supabase « profil ».
             </p>
           </div>
         </div>

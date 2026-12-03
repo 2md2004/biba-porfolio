@@ -21,7 +21,7 @@ export default function ScrollToTop() {
         <button
           onClick={scrollToTop}
           aria-label="Revenir en haut de la page"
-          className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#102C46] text-white shadow-md transition duration-300 ease-in-out hover:bg-primary"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:bg-blue-700"
         >
           <Icon icon="solar:alt-arrow-up-linear" width="22" height="22" />
         </button>
