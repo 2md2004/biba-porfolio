@@ -133,6 +133,13 @@ type CertificationRow = {
   created_at: string;
 };
 
+type AdminLoginRateLimitRow = {
+  fingerprint: string;
+  attempts: number;
+  locked_until: string | null;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -174,10 +181,28 @@ export type Database = {
           Partial<Pick<CertificationRow, 'created_at'>>,
         Partial<Omit<CertificationRow, 'id' | 'created_at'>>
       >;
+      admin_login_rate_limits: Table<
+        AdminLoginRateLimitRow,
+        Omit<AdminLoginRateLimitRow, 'updated_at'> &
+          Partial<Pick<AdminLoginRateLimitRow, 'updated_at'>>,
+        Partial<Omit<AdminLoginRateLimitRow, 'fingerprint'>>
+      >;
     };
     Views: Record<string, never>;
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
+      claim_admin_login_attempt: {
+        Args: { p_fingerprint: string };
+        Returns: { allowed: boolean; retry_after_seconds: number }[];
+      };
+      record_admin_login_failure: {
+        Args: { p_fingerprint: string };
+        Returns: { locked: boolean; retry_after_seconds: number }[];
+      };
+      clear_admin_login_attempt: {
+        Args: { p_fingerprint: string };
+        Returns: boolean;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

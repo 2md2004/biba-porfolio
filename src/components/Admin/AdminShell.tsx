@@ -8,54 +8,55 @@ import { Icon } from '@iconify/react';
 import { adminAuth } from '@/lib/admin/store';
 import { cn } from '@/lib/admin/utils';
 import { useAdminData } from '@/lib/admin/store';
+import { ADMIN_BASE_PATH, adminPath } from '@/lib/admin/paths';
 
 const navigation = [
   {
     label: 'Tableau de bord',
-    href: '/admin',
+    href: ADMIN_BASE_PATH,
     icon: 'solar:widget-5-linear',
     exact: true,
   },
   {
     label: 'Messages',
-    href: '/admin/messages',
+    href: adminPath('messages'),
     icon: 'solar:letter-linear',
   },
   {
     label: 'Contenu du site',
-    href: '/admin/contenu',
+    href: adminPath('contenu'),
     icon: 'solar:case-minimalistic-linear',
   },
   {
     label: 'Ressources',
-    href: '/admin/ressources',
+    href: adminPath('ressources'),
     icon: 'solar:folder-with-files-linear',
   },
   {
     label: 'Certifications',
-    href: '/admin/certifications',
+    href: adminPath('certifications'),
     icon: 'solar:medal-ribbon-linear',
   },
   {
     label: 'Profil & badge',
-    href: '/admin/profil',
+    href: adminPath('profil'),
     icon: 'solar:user-circle-linear',
   },
   {
     label: 'Maintenance',
-    href: '/admin/maintenance',
+    href: adminPath('maintenance'),
     icon: 'solar:settings-linear',
   },
 ];
 
 const pageTitles: Record<string, string> = {
-  '/admin': 'Tableau de bord',
-  '/admin/messages': 'Messages',
-  '/admin/contenu': 'Contenu du site',
-  '/admin/ressources': 'Ressources',
-  '/admin/certifications': 'Certifications',
-  '/admin/profil': 'Profil & badge',
-  '/admin/maintenance': 'Maintenance',
+  [ADMIN_BASE_PATH]: 'Tableau de bord',
+  [adminPath('messages')]: 'Messages',
+  [adminPath('contenu')]: 'Contenu du site',
+  [adminPath('ressources')]: 'Ressources',
+  [adminPath('certifications')]: 'Certifications',
+  [adminPath('profil')]: 'Profil & badge',
+  [adminPath('maintenance')]: 'Maintenance',
 };
 
 export default function AdminShell({
@@ -86,7 +87,7 @@ export default function AdminShell({
     setLogoutError('');
     try {
       await adminAuth.signOut();
-      router.replace('/admin/login');
+      router.replace(adminPath('login'));
       router.refresh();
     } catch (cause) {
       setLogoutError(
@@ -98,7 +99,10 @@ export default function AdminShell({
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
 
-  const currentTitle = pageTitles[pathname] ?? 'Administration';
+  const currentTitle =
+    pageTitles[pathname] ??
+    pageTitles[pathname.replace(/^\/admin(?=$|\/)/, ADMIN_BASE_PATH)] ??
+    'Administration';
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-midnight_text">
@@ -118,7 +122,7 @@ export default function AdminShell({
         )}
       >
         <div className="flex items-center justify-between border-b border-border/70 px-5 py-5">
-          <Link href="/admin" className="flex items-center gap-3" aria-label="Admin BIBA">
+          <Link href={ADMIN_BASE_PATH} className="flex items-center gap-3" aria-label="Admin BIBA">
             <Image
               src="/images/logo/biba-logo.png"
               alt="BIBA"

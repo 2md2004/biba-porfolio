@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Icon } from '@iconify/react';
 import { site } from '@/content/site';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { ADMIN_BASE_PATH } from '@/lib/admin/paths';
 import {
   getSupabasePublicEnvironment,
   type SupabasePublicEnvironment,
@@ -64,7 +65,7 @@ export default function LoginForm() {
         const { data: isAdmin, error: adminError } = await supabase.rpc('is_admin');
         if (adminError) throw new Error(adminError.message);
         if (isAdmin) {
-          router.replace('/admin');
+          router.replace(ADMIN_BASE_PATH);
           return;
         }
 
@@ -87,26 +88,24 @@ export default function LoginForm() {
     setNotice('');
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (signInError) throw new Error(signInError.message);
-      if (!data.user) throw new Error('Aucun compte utilisateur n’a été retourné.');
-
-      const { data: isAdmin, error: adminError } = await supabase.rpc('is_admin');
-      if (adminError) {
-        await supabase.auth.signOut();
-        throw new Error(adminError.message);
-      }
-      if (!isAdmin) {
-        const { error: signOutError } = await supabase.auth.signOut();
-        if (signOutError) throw new Error(signOutError.message);
-        throw new Error('Ce compte n’a pas le rôle administrateur requis.');
+      const result: unknown = await response.json();
+      const message =
+        result &&
+        typeof result === 'object' &&
+        'message' in result &&
+        typeof result.message === 'string'
+          ? result.message
+          : '';
+      if (!response.ok) {
+        throw new Error(message || 'La connexion a échoué. Réessaie.');
       }
 
-      router.replace('/admin');
+      router.replace(ADMIN_BASE_PATH);
       router.refresh();
     } catch (cause) {
       setError(

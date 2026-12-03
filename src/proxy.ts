@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getSupabasePublicEnvironment } from '@/lib/supabase/env';
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return NextResponse.json(
+      { error: 'Not found' },
+      { status: 404, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
   const environment = getSupabasePublicEnvironment();
   if (!environment) return NextResponse.next({ request });
 
@@ -33,5 +41,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/espace-biba-gestion/:path*'],
 };

@@ -20,6 +20,20 @@ const nextConfig = {
     unoptimized: true,
     remotePatterns,
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: '/espace-biba-gestion',
+          destination: '/admin',
+        },
+        {
+          source: '/espace-biba-gestion/:path*',
+          destination: '/admin/:path*',
+        },
+      ],
+    };
+  },
 };
 
 export default nextConfig;

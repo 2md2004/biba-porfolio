@@ -63,6 +63,8 @@ export default function AdminResourcesPage() {
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<'all' | ResourceKind>('all');
   const [moduleFilter, setModuleFilter] = useState('all');
+  const [themeFilter, setThemeFilter] = useState('all');
+  const [skillFilter, setSkillFilter] = useState('all');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState('');
@@ -97,15 +99,38 @@ export default function AdminResourcesPage() {
       const matchesKind = kindFilter === 'all' || resource.kind === kindFilter;
       const matchesModule =
         moduleFilter === 'all' || resource.module === moduleFilter;
+      const matchesTheme = themeFilter === 'all' || resource.theme === themeFilter;
+      const matchesSkill = skillFilter === 'all' || resource.skill === skillFilter;
       const matchesSearch =
         !term ||
-        [resource.title, resource.description, resource.module, resource.theme, resource.skill]
+        [
+          resource.title,
+          resource.description,
+          resource.fileName,
+          resource.module,
+          resource.theme,
+          resource.skill,
+          getHostname(resource.url),
+        ]
           .join(' ')
           .toLowerCase()
           .includes(term);
-      return matchesKind && matchesModule && matchesSearch;
+      return (
+        matchesKind &&
+        matchesModule &&
+        matchesTheme &&
+        matchesSkill &&
+        matchesSearch
+      );
     });
-  }, [data.resources, kindFilter, moduleFilter, search]);
+  }, [
+    data.resources,
+    kindFilter,
+    moduleFilter,
+    search,
+    skillFilter,
+    themeFilter,
+  ]);
 
   const openCreate = () => {
     setEditing(null);
@@ -264,7 +289,7 @@ export default function AdminResourcesPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Rechercher un titre, un module, une compétence…"
+              placeholder="Rechercher un titre, un document, un module…"
               className="w-full rounded-xl border border-border bg-white py-2.5 pl-10 pr-3.5 text-sm text-midnight_text outline-none transition placeholder:text-grey/55 focus:border-primary focus:ring-4 focus:ring-primary/10"
               aria-label="Rechercher une ressource"
             />
@@ -305,6 +330,34 @@ export default function AdminResourcesPage() {
               {modules.map((module) => (
                 <option key={module} value={module}>
                   {module}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={themeFilter}
+              onChange={(event) => setThemeFilter(event.target.value)}
+              aria-label="Filtrer par thématique"
+              className="h-[2.6rem] rounded-xl border border-border bg-white px-3 text-xs font-medium text-midnight_text outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            >
+              <option value="all">Toutes les thématiques</option>
+              {themes.map((theme) => (
+                <option key={theme} value={theme}>
+                  {theme}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={skillFilter}
+              onChange={(event) => setSkillFilter(event.target.value)}
+              aria-label="Filtrer par compétence"
+              className="h-[2.6rem] rounded-xl border border-border bg-white px-3 text-xs font-medium text-midnight_text outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            >
+              <option value="all">Toutes les compétences</option>
+              {skills.map((skill) => (
+                <option key={skill} value={skill}>
+                  {skill}
                 </option>
               ))}
             </select>
@@ -349,6 +402,8 @@ export default function AdminResourcesPage() {
                   setSearch('');
                   setKindFilter('all');
                   setModuleFilter('all');
+                  setThemeFilter('all');
+                  setSkillFilter('all');
                 }}
               >
                 Réinitialiser les filtres
@@ -357,85 +412,147 @@ export default function AdminResourcesPage() {
           }
         />
       ) : (
-        <div className="space-y-3">
-          {filtered.map((resource) => (
-            <article
-              key={resource.id}
-              className="rounded-2xl border border-border/80 bg-white p-4 shadow-service transition hover:border-primary/25 sm:p-5"
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                <span
-                  className={cn(
-                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
-                    resource.kind === 'file'
-                      ? 'bg-primary/10 text-primary'
-                      : 'bg-violet-50 text-violet-600',
-                  )}
+        <div className="overflow-x-auto rounded-2xl border border-border/80 bg-white shadow-service">
+          <table
+            aria-label="Tableau des ressources"
+            className="w-full min-w-[1120px] border-collapse text-left text-xs"
+          >
+            <thead className="bg-section/60 text-[0.68rem] uppercase tracking-[0.08em] text-grey">
+              <tr>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Ressource
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Type / document
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Module
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Thématique
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Compétence
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Ajoutée le
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Visibilité
+                </th>
+                <th scope="col" className="px-4 py-3.5 text-right font-semibold">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {filtered.map((resource) => (
+                <tr
+                  key={resource.id}
+                  className="transition-colors hover:bg-section/30"
                 >
-                  <Icon
-                    icon={
-                      resource.kind === 'file'
-                        ? 'solar:document-text-linear'
-                        : 'solar:link-circle-linear'
-                    }
-                    width={21}
-                    height={21}
-                  />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm font-bold text-midnight_text sm:text-[0.95rem]">
+                  <td className="max-w-[280px] px-4 py-4 align-top">
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={cn(
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                          resource.kind === 'file'
+                            ? 'bg-primary/10 text-primary'
+                            : 'bg-violet-50 text-violet-600',
+                        )}
+                      >
+                        <Icon
+                          icon={
+                            resource.kind === 'file'
+                              ? 'solar:document-text-linear'
+                              : 'solar:link-circle-linear'
+                          }
+                          width={18}
+                          height={18}
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-midnight_text">
                           {resource.title}
-                        </h2>
-                        <Badge tone={resource.kind === 'file' ? 'blue' : 'violet'}>
-                          {kindLabels[resource.kind]}
-                        </Badge>
-                      </div>
-                      {resource.description && (
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-grey">
-                          {resource.description}
                         </p>
-                      )}
+                        <p className="mt-1 line-clamp-2 text-[0.7rem] leading-relaxed text-grey">
+                          {resource.description || 'Aucune description'}
+                        </p>
+                      </div>
                     </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {resource.kind === 'file' && resource.url && (
+                  </td>
+                  <td className="max-w-[200px] px-4 py-4 align-top">
+                    <Badge tone={resource.kind === 'file' ? 'blue' : 'violet'}>
+                      {kindLabels[resource.kind]}
+                    </Badge>
+                    <p className="mt-1.5 truncate text-[0.7rem] text-grey">
+                      {resource.kind === 'file'
+                        ? resource.fileName || 'Aucun fichier'
+                        : getHostname(resource.url) || 'Lien externe'}
+                    </p>
+                    {resource.kind === 'file' && resource.fileSize > 0 && (
+                      <p className="mt-0.5 text-[0.65rem] text-grey/80">
+                        {formatFileSize(resource.fileSize)}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-4 align-top text-midnight_text">
+                    {resource.module || '—'}
+                  </td>
+                  <td className="px-4 py-4 align-top text-midnight_text">
+                    {resource.theme || '—'}
+                  </td>
+                  <td className="px-4 py-4 align-top text-midnight_text">
+                    {resource.skill || '—'}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-4 align-top text-grey">
+                    {formatDate(resource.createdAt)}
+                  </td>
+                  <td className="px-4 py-4 align-top">
+                    <Toggle
+                      checked={resource.published}
+                      onChange={() => {
+                        setPageError('');
+                        void toggleResource(resource.id).then(
+                          () =>
+                            toast(
+                              resource.published
+                                ? 'Ressource masquée du portfolio.'
+                                : 'Ressource publiée sur le portfolio.',
+                              'info',
+                            ),
+                          (cause: unknown) =>
+                            setPageError(
+                              cause instanceof Error
+                                ? cause.message
+                                : 'Le statut n’a pas pu être modifié.',
+                            ),
+                        );
+                      }}
+                      label={`Visibilité de ${resource.title}`}
+                    />
+                  </td>
+                  <td className="px-4 py-4 align-top">
+                    <div className="flex justify-end gap-1.5">
+                      {resource.url && (
                         <a
                           href={resource.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Ouvrir ${resource.fileName}`}
+                          aria-label={`Ouvrir ${resource.kind === 'file' ? resource.fileName || resource.title : resource.title}`}
                           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-grey transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
                         >
-                          <Icon icon="solar:download-minimalistic-linear" width={17} height={17} />
+                          <Icon
+                            icon={
+                              resource.kind === 'file'
+                                ? 'solar:download-minimalistic-linear'
+                                : 'solar:square-arrow-right-up-linear'
+                            }
+                            width={17}
+                            height={17}
+                          />
                         </a>
                       )}
-                      <Toggle
-                        checked={resource.published}
-                        onChange={() => {
-                          setPageError('');
-                          void toggleResource(resource.id).then(
-                            () =>
-                              toast(
-                                resource.published
-                                  ? 'Ressource masquée du portfolio.'
-                                  : 'Ressource publiée sur le portfolio.',
-                                'info',
-                              ),
-                            (cause: unknown) =>
-                              setPageError(
-                                cause instanceof Error
-                                  ? cause.message
-                                  : 'Le statut n’a pas pu être modifié.',
-                              ),
-                          );
-                        }}
-                        label={`Visibilité de ${resource.title}`}
-                        hideLabel
-                      />
                       <IconButton
                         icon="solar:pen-linear"
                         label={`Modifier ${resource.title}`}
@@ -449,57 +566,11 @@ export default function AdminResourcesPage() {
                         onClick={() => setToDelete(resource)}
                       />
                     </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    {resource.module && <Badge tone="blue">{resource.module}</Badge>}
-                    {resource.theme && <Badge tone="slate">{resource.theme}</Badge>}
-                    {resource.skill && <Badge tone="violet">{resource.skill}</Badge>}
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] text-grey">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon
-                        icon={
-                          resource.kind === 'file'
-                            ? 'solar:paperclip-linear'
-                            : 'solar:global-linear'
-                        }
-                        width={13}
-                        height={13}
-                      />
-                      {resource.kind === 'file'
-                        ? resource.fileName || 'Aucun fichier'
-                        : getHostname(resource.url) || 'Lien externe'}
-                    </span>
-                    {resource.kind === 'file' && resource.fileSize > 0 && (
-                      <>
-                        <span className="h-1 w-1 rounded-full bg-border" />
-                        <span>{formatFileSize(resource.fileSize)}</span>
-                      </>
-                    )}
-                    <span className="h-1 w-1 rounded-full bg-border" />
-                    <span>Ajouté le {formatDate(resource.createdAt)}</span>
-                    <span className="h-1 w-1 rounded-full bg-border" />
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 font-semibold',
-                        resource.published ? 'text-emerald-600' : 'text-grey',
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'h-1.5 w-1.5 rounded-full',
-                          resource.published ? 'bg-emerald-500' : 'bg-slate-400',
-                        )}
-                      />
-                      {resource.published ? 'Publié' : 'Masqué'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 

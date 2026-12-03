@@ -22,11 +22,14 @@ Le site est servi sur `http://localhost:3000`.
 
 ## Connexion à Supabase
 
-La base Supabase existe déjà. **Ne crée pas de nouveau schéma, de table ni de
-migration.** Copie `.env.example` vers `.env.local` et renseigne localement
-l’URL du projet et la clé publique `anon` (ou publishable). Ne partage pas ces
-valeurs dans le chat et n’utilise jamais la clé `service_role` côté navigateur
-ou dans Git.
+La base Supabase existe déjà. **Ne crée pas de nouveau schéma ni d’autres
+tables.** Copie `.env.example` vers `.env.local` et renseigne localement l’URL
+du projet et la clé publique `anon` (ou publishable). La seule migration
+additionnelle requise est
+[`supabase/migrations/20261203193300_admin_login_rate_limit.sql`](./supabase/migrations/20261203193300_admin_login_rate_limit.sql),
+qui ajoute le limiteur de tentatives de connexion admin. N’utilise jamais la
+clé `service_role` côté navigateur ou dans Git. Ne partage pas les valeurs de
+configuration dans le chat.
 
 L’application utilise les tables existantes `profil`, `competences`, `projets`,
 `parcours`, `liens_sociaux`, `messages`, `ressources` et `certifications`.
@@ -57,6 +60,26 @@ soumises aux politiques RLS et Storage déjà configurées.
   gestion du badge et de la maintenance est proposée dans l’espace admin.
 - Ces écrans utilisent les tables existantes et ne remplacent pas les données
   automatiquement. Les écritures restent soumises aux politiques RLS/Storage.
+- La connexion admin passe par `/api/admin/login`. Après quatre tentatives
+  infructueuses depuis la même adresse IP, les nouvelles tentatives sont
+  bloquées pendant cinq minutes. L’adresse IP n’est pas stockée : seule son
+  empreinte HMAC est conservée, avec le compteur et l’heure de blocage, dans la
+  table protégée du limiteur.
+
+### Activer le limiteur de connexion
+
+1. Exécute la migration
+   `supabase/migrations/20261203193300_admin_login_rate_limit.sql` dans le SQL
+   Editor du projet Supabase existant.
+2. Ajoute `SUPABASE_SERVICE_ROLE_KEY` à `.env.local` pour le développement et
+   aux variables serveur de l’hébergeur pour la production. Cette clé ne doit
+   jamais être préfixée par `NEXT_PUBLIC_`, envoyée dans le chat ou commitée.
+3. Redémarre le serveur local après avoir modifié `.env.local`.
+
+Sans migration ou clé serveur, la connexion échoue volontairement avec une
+erreur de configuration plutôt que de fonctionner sans limite. Supabase Auth
+conserve également ses propres protections; le limiteur de l’application ne
+remplace pas ces réglages.
 
 ## Charger le contenu statique du projet
 
@@ -72,8 +95,10 @@ car le contenu statique du site n’en contient pas.
 
 Configure les variables publiques dans l’environnement de déploiement (par
 exemple Vercel) avec la clé publique anon / publishable dans les variables
-`NEXT_PUBLIC_*`. L’accès réel et les politiques RLS/Storage doivent être
-validés dans le projet Supabase existant avant la mise en production.
+`NEXT_PUBLIC_*`. Configure aussi `SUPABASE_SERVICE_ROLE_KEY` comme variable
+serveur secrète. L’accès réel, la migration du limiteur et les politiques
+RLS/Storage doivent être validés dans le projet Supabase existant avant la
+mise en production.
 
 ## Vérification
 

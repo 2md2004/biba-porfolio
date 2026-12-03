@@ -6,29 +6,30 @@ import { Icon } from '@iconify/react';
 import { useAdminData } from '@/lib/admin/store';
 import { getStatusOption } from '@/lib/admin/types';
 import { formatDate, formatLongDate, getHostname } from '@/lib/admin/utils';
+import { adminPath } from '@/lib/admin/paths';
 import { Badge, PageHeader, StatCard } from '@/components/Admin/ui';
 
 const quickActions = [
   {
-    href: '/admin/contenu',
+    href: adminPath('contenu'),
     icon: 'solar:case-minimalistic-linear',
     title: 'Gérer le contenu du site',
     description: 'Projets, compétences, parcours et liens sociaux.',
   },
   {
-    href: '/admin/ressources',
+    href: adminPath('ressources'),
     icon: 'solar:folder-with-files-linear',
     title: 'Ajouter une ressource',
     description: 'Support de cours, document ou lien externe.',
   },
   {
-    href: '/admin/certifications',
+    href: adminPath('certifications'),
     icon: 'solar:medal-ribbon-linear',
     title: 'Ajouter une certification',
     description: 'Attestation, certificat et lien de vérification.',
   },
   {
-    href: '/admin/profil',
+    href: adminPath('profil'),
     icon: 'solar:user-circle-linear',
     title: 'Mettre à jour mon badge',
     description: 'En poste, en stage, disponible ou freelance.',
@@ -79,7 +80,7 @@ export default function AdminDashboardPage() {
         description="Voici l’état de ton espace. Gère tes ressources, tes certifications et ta disponibilité en quelques clics."
         actions={
           <Link
-            href="/admin/ressources"
+            href={adminPath('ressources')}
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-blue-700"
           >
             <Icon icon="solar:add-circle-linear" width={18} height={18} />
@@ -138,7 +139,7 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
               <Link
-                href="/admin/ressources"
+                href={adminPath('ressources')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:text-blue-700"
               >
                 Tout voir
@@ -152,7 +153,7 @@ export default function AdminDashboardPage() {
                   Aucune ressource pour le moment.
                 </p>
                 <Link
-                  href="/admin/ressources"
+                  href={adminPath('ressources')}
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
                 >
                   <Icon icon="solar:add-circle-linear" width={15} height={15} />
@@ -234,7 +235,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-midnight_text">Mon badge</h2>
               <Link
-                href="/admin/profil"
+                href={adminPath('profil')}
                 className="text-xs font-semibold text-primary transition hover:text-blue-700"
               >
                 Modifier
@@ -275,7 +276,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <Link
-              href="/admin/profil"
+              href={adminPath('profil')}
               className="mt-4 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-border text-xs font-semibold text-midnight_text transition hover:border-primary hover:text-primary"
             >
               Gérer mon badge
@@ -287,7 +288,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-midnight_text">Certifications</h2>
               <Link
-                href="/admin/certifications"
+                href={adminPath('certifications')}
                 className="text-xs font-semibold text-primary transition hover:text-blue-700"
               >
                 Gérer
@@ -361,7 +362,7 @@ export default function AdminDashboardPage() {
               </span>
             </div>
             <Link
-              href="/admin/maintenance"
+              href={adminPath('maintenance')}
               className="mt-4 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-white text-xs font-semibold text-midnight_text transition hover:border-primary hover:text-primary"
             >
               Configurer
